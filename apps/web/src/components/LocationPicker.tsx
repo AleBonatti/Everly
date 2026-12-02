@@ -116,6 +116,7 @@ export function LocationPicker({ latitude, longitude, onChange }: LocationPicker
                     value={addressQuery}
                     onChange={(e) => setAddressQuery(e.target.value)}
                     placeholder="Search for an address..."
+                    maxLength={500}
                     className="w-full bg-surface-inset border border-border rounded-lg px-3 py-2 text-sm text-foreground outline-none"
                 />
                 {visibleResults.length > 0 && (

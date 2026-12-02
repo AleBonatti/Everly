@@ -17,7 +17,7 @@ export const categoryColorSchema = z.enum(colorValues);
 export type CategoryColor = z.infer<typeof categoryColorSchema>;
 
 export const createCategoryInputSchema = z.object({
-    name: z.string().min(1, 'Name is required'),
+    name: z.string().min(1, 'Name is required').max(50),
     color: categoryColorSchema,
 });
 export type CreateCategoryInput = z.infer<typeof createCategoryInputSchema>;

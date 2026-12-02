@@ -129,7 +129,7 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleFileChange} />
                         {imageError && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{imageError}</div>}
 
-                        <TextField label="Title" placeholder="e.g. Try the tasting menu at Lumen" {...register('title')} error={errors.title?.message} />
+                        <TextField label="Title" placeholder="e.g. Try the tasting menu at Lumen" maxLength={100} {...register('title')} error={errors.title?.message} />
 
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="item-description" className="text-xs font-semibold text-muted-foreground">
@@ -138,10 +138,12 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                             <textarea
                                 id="item-description"
                                 rows={3}
+                                maxLength={280}
                                 placeholder="Why is this worth doing?"
                                 {...register('description')}
                                 className="bg-surface-inset border border-border rounded-lg px-3 py-2.5 text-sm text-foreground outline-none resize-y"
                             />
+                            {errors.description ? <p className="text-xs text-destructive">{errors.description.message}</p> : null}
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -152,6 +154,7 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                                 id="item-notes"
                                 rows={3}
                                 placeholder="Any personal notes — e.g. add these once you've done it"
+                                maxLength={2000}
                                 {...register('notes')}
                                 className="bg-surface-inset border border-border rounded-lg px-3 py-2.5 text-sm text-foreground outline-none resize-y"
                             />
@@ -214,7 +217,7 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
 
                         <LocationPicker latitude={latitude} longitude={longitude} onChange={handleLocationChange} />
 
-                        <TextField label="Location name" placeholder="e.g. Kyoto, Japan" {...register('locationLabel')} error={errors.locationLabel?.message} />
+                        <TextField label="Location name" placeholder="e.g. Kyoto, Japan" maxLength={500} {...register('locationLabel')} error={errors.locationLabel?.message} />
 
                         {error && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{error}</div>}
                     </div>

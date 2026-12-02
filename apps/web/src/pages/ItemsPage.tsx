@@ -135,6 +135,7 @@ export function ItemsPage() {
                     <span className="text-sm text-muted-foreground">⌕</span>
                     <input
                         value={search}
+                        maxLength={100}
                         onChange={(e) => {
                             setSearch(e.target.value);
                             setPage(1);

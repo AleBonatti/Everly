@@ -55,7 +55,7 @@ export function CategoryModal({ category, onClose, onSubmit, isSubmitting, error
 
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="p-6 flex flex-col gap-4.5">
-                        <TextField label="Name" placeholder="e.g. Restaurants" {...register('name')} error={errors.name?.message} />
+                        <TextField label="Name" placeholder="e.g. Restaurants" maxLength={50} {...register('name')} error={errors.name?.message} />
 
                         <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
                             <legend className="text-xs font-semibold text-muted-foreground px-0">Color</legend>

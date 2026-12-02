@@ -71,8 +71,8 @@ export function ResetPasswordPage() {
             </div>
             <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex flex-col gap-4">
                 <input type="hidden" {...register('token')} />
-                <TextField label="New password" type="password" placeholder="At least 8 characters" {...register('password')} error={errors.password?.message} />
-                <TextField label="Confirm new password" type="password" placeholder="Repeat password" {...register('confirmPassword')} error={errors.confirmPassword?.message} />
+                <TextField label="New password" type="password" placeholder="At least 8 characters" maxLength={128} {...register('password')} error={errors.password?.message} />
+                <TextField label="Confirm new password" type="password" placeholder="Repeat password" maxLength={128} {...register('confirmPassword')} error={errors.confirmPassword?.message} />
 
                 {serverError && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{serverError}</div>}
 

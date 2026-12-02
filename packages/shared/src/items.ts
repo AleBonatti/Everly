@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 export const createItemInputSchema = z.object({
     categoryId: z.uuid(),
-    title: z.string().min(1, 'Title is required'),
-    description: z.string().optional(),
-    notes: z.string().optional(),
+    title: z.string().min(1, 'Title is required').max(100),
+    description: z.string().max(280).optional(),
+    notes: z.string().max(2000).optional(),
     imageUrl: z.url().optional(),
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
-    locationLabel: z.string().optional(),
+    locationLabel: z.string().max(500).optional(),
     importance: z.number().int().min(1).max(5).optional(),
 });
 export type CreateItemInput = z.infer<typeof createItemInputSchema>;
@@ -23,7 +23,7 @@ export const itemsQuerySchema = z.object({
         .string()
         .optional()
         .transform((value) => (value ? value.split(',') : undefined)),
-    q: z.string().optional(),
+    q: z.string().max(100).optional(),
     archived: z
         .enum(['true', 'false'])
         .default('false')

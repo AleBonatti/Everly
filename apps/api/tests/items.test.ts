@@ -47,6 +47,39 @@ describe('items', () => {
         await app.close();
     });
 
+    it('enforces text length limits', async () => {
+        const app = createTestApp();
+        await app.ready();
+        const { cookieHeader } = await registerAndLogin(app);
+        const category = await createCategory(app, cookieHeader);
+
+        const tooLong = await app.inject({
+            method: 'POST',
+            url: '/items',
+            headers: { cookie: cookieHeader },
+            payload: { categoryId: category.id, title: 'Too long', description: 'a'.repeat(280 + 1) },
+        });
+        expect(tooLong.statusCode).toBe(400);
+
+        const atLimit = await app.inject({
+            method: 'POST',
+            url: '/items',
+            headers: { cookie: cookieHeader },
+            payload: { categoryId: category.id, title: 'At limit', description: 'a'.repeat(280) },
+        });
+        expect(atLimit.statusCode).toBe(201);
+
+        const titleTooLong = await app.inject({
+            method: 'POST',
+            url: '/items',
+            headers: { cookie: cookieHeader },
+            payload: { categoryId: category.id, title: 'a'.repeat(100 + 1) },
+        });
+        expect(titleTooLong.statusCode).toBe(400);
+
+        await app.close();
+    });
+
     it('updates and deletes an item', async () => {
         const app = createTestApp();
         await app.ready();

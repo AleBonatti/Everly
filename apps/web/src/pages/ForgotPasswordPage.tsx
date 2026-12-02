@@ -55,7 +55,7 @@ export function ForgotPasswordPage() {
                 <p className="text-sm text-muted-foreground leading-relaxed">Enter your email and we'll send you a link to reset your password.</p>
             </div>
             <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex flex-col gap-4">
-                <TextField label="Email" type="email" placeholder="you@example.com" {...register('email')} error={errors.email?.message} />
+                <TextField label="Email" type="email" placeholder="you@example.com" maxLength={254} {...register('email')} error={errors.email?.message} />
 
                 {serverError && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{serverError}</div>}
 
