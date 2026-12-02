@@ -17,7 +17,7 @@ jobs:
                     POSTGRES_PASSWORD: everly_dev_password
                     POSTGRES_DB: everly_test
                 ports:
-                    - 5432:5432
+                    - 5433:5432
                 options: >-
                     --health-cmd pg_isready
                     --health-interval 10s
@@ -42,7 +42,7 @@ jobs:
               working-directory: apps/api
               run: npx drizzle-kit migrate
               env:
-                  DATABASE_URL: postgresql://everly:everly_dev_password@localhost:5432/everly_test
+                  DATABASE_URL: postgresql://everly:everly_dev_password@localhost:5433/everly_test
 
             - run: npm test
 
