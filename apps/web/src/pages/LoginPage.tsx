@@ -70,7 +70,7 @@ export function LoginPage() {
                         id="forgot-password"
                         type="password"
                         placeholder="••••••••"
-                        maxLength={128}
+                        maxLength={32}
                         {...register('password')}
                         className="bg-surface-inset border border-border rounded-lg px-3 py-2.5 text-sm text-foreground outline-none"
                     />

@@ -3,13 +3,13 @@ import { z } from 'zod';
 export const registerInputSchema = z.object({
     name: z.string().min(1, 'Name is required').max(100),
     email: z.email().max(254).toLowerCase(),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(32),
 });
 export type RegisterInput = z.infer<typeof registerInputSchema>;
 
 export const loginInputSchema = z.object({
     email: z.email().max(254).toLowerCase(),
-    password: z.string().min(1, 'Password is required').max(128),
+    password: z.string().min(1, 'Password is required').max(32),
 });
 export type LoginInput = z.infer<typeof loginInputSchema>;
 
@@ -37,7 +37,7 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordInputSchema>;
 
 export const resetPasswordInputSchema = z.object({
     token: z.string().min(1, 'Token is required'),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(32),
 });
 export type ResetPasswordInput = z.infer<typeof resetPasswordInputSchema>;
 
@@ -59,12 +59,12 @@ export const updateProfileInputSchema = z.object({
 export type UpdateProfileInput = z.infer<typeof updateProfileInputSchema>;
 
 export const changePasswordInputSchema = z.object({
-    currentPassword: z.string().min(1, 'Current password is required').max(128),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    currentPassword: z.string().min(1, 'Current password is required').max(32),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(32),
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordInputSchema>;
 
 export const deleteAccountInputSchema = z.object({
-    password: z.string().min(1, 'Password is required').max(128),
+    password: z.string().min(1, 'Password is required').max(32),
 });
 export type DeleteAccountInput = z.infer<typeof deleteAccountInputSchema>;

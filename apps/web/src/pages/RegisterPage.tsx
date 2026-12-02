@@ -72,8 +72,8 @@ export function RegisterPage() {
             <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex flex-col gap-4">
                 <TextField label="Name" placeholder="Maya Chen" maxLength={100} {...register('name')} error={errors.name?.message} />
                 <TextField label="Email" type="email" placeholder="you@example.com" maxLength={254} {...register('email')} error={errors.email?.message} />
-                <TextField label="Password" type="password" placeholder="At least 8 characters" maxLength={128} {...register('password')} error={errors.password?.message} />
-                <TextField label="Confirm password" type="password" placeholder="Repeat password" maxLength={128} {...register('confirmPassword')} error={errors.confirmPassword?.message} />
+                <TextField label="Password" type="password" placeholder="At least 8 characters" maxLength={32} {...register('password')} error={errors.password?.message} />
+                <TextField label="Confirm password" type="password" placeholder="Repeat password" maxLength={32} {...register('confirmPassword')} error={errors.confirmPassword?.message} />
 
                 {serverError && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{serverError}</div>}
 

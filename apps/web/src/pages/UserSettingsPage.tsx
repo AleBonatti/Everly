@@ -132,13 +132,13 @@ export function UserSettingsPage() {
                 <section className="flex flex-col gap-4">
                     <h2 className="text-sm font-semibold text-foreground">Password</h2>
                     <form onSubmit={handlePasswordSubmit((data) => passwordMutation.mutate(data))} className="flex flex-col gap-4">
-                        <TextField label="Current password" type="password" maxLength={128} {...registerPassword('currentPassword')} error={passwordErrors.currentPassword?.message} />
-                        <TextField label="New password" type="password" placeholder="At least 8 characters" maxLength={128} {...registerPassword('password')} error={passwordErrors.password?.message} />
+                        <TextField label="Current password" type="password" maxLength={32} {...registerPassword('currentPassword')} error={passwordErrors.currentPassword?.message} />
+                        <TextField label="New password" type="password" placeholder="At least 8 characters" maxLength={32} {...registerPassword('password')} error={passwordErrors.password?.message} />
                         <TextField
                             label="Confirm new password"
                             type="password"
                             placeholder="Repeat password"
-                            maxLength={128}
+                            maxLength={32}
                             {...registerPassword('confirmPassword')}
                             error={passwordErrors.confirmPassword?.message}
                         />
@@ -190,7 +190,7 @@ export function UserSettingsPage() {
                         </div>
 
                         <TextField label="Email" value={deleteEmailConfirm} maxLength={254} onChange={(e) => setDeleteEmailConfirm(e.target.value)} placeholder={user?.email} />
-                        <TextField label="Password" type="password" value={deletePassword} maxLength={128} onChange={(e) => setDeletePassword(e.target.value)} />
+                        <TextField label="Password" type="password" value={deletePassword} maxLength={32} onChange={(e) => setDeletePassword(e.target.value)} />
 
                         {deleteError && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{deleteError}</div>}
 
