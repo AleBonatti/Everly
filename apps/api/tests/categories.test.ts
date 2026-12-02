@@ -27,6 +27,33 @@ describe('categories', () => {
         await app.close();
     });
 
+    it('rejects a duplicate category name, ignoring case', async () => {
+        const app = createTestApp();
+        await app.ready();
+        const { cookieHeader } = await registerAndLogin(app);
+        await createCategory(app, cookieHeader, { name: 'Restaurants' });
+        const other = await createCategory(app, cookieHeader, { name: 'Museums' });
+
+        const duplicate = await app.inject({
+            method: 'POST',
+            url: '/categories',
+            headers: { cookie: cookieHeader },
+            payload: { name: 'restaurants', color: '#3b82f6' },
+        });
+        expect(duplicate.statusCode).toBe(409);
+        expect(duplicate.json()).toMatchObject({ message: 'A category with this name already exists' });
+
+        const renameToDuplicate = await app.inject({
+            method: 'PATCH',
+            url: `/categories/${other.id}`,
+            headers: { cookie: cookieHeader },
+            payload: { name: 'RESTAURANTS' },
+        });
+        expect(renameToDuplicate.statusCode).toBe(409);
+
+        await app.close();
+    });
+
     it('rejects a color outside the fixed palette', async () => {
         const app = createTestApp();
         await app.ready();

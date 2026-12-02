@@ -5,9 +5,20 @@ import { createCategoryInputSchema, updateCategoryInputSchema, categorySchema, e
 import { db } from '../db/index.js';
 import { categories } from '../db/schema.js';
 
-function isForeignKeyViolation(err: unknown): boolean {
-    return typeof err === 'object' && err !== null && 'cause' in err && typeof err.cause === 'object' && err.cause !== null && 'code' in err.cause && err.cause.code === '23503';
+function hasPostgresCode(err: unknown, code: string): boolean {
+    return typeof err === 'object' && err !== null && 'cause' in err && typeof err.cause === 'object' && err.cause !== null && 'code' in err.cause && err.cause.code === code;
 }
+
+function isForeignKeyViolation(err: unknown): boolean {
+    return hasPostgresCode(err, '23503');
+}
+
+// Raised by the categories_user_name_lower_unique index: same name (ignoring case) for the same user.
+function isUniqueViolation(err: unknown): boolean {
+    return hasPostgresCode(err, '23505');
+}
+
+const DUPLICATE_NAME_MESSAGE = 'A category with this name already exists';
 
 export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
     app.addHook('preHandler', app.authenticate);
@@ -19,10 +30,18 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.send(userCategories);
     });
 
-    app.post('/', { schema: { body: createCategoryInputSchema, response: { 201: categorySchema } } }, async (request, reply) => {
+    app.post('/', { schema: { body: createCategoryInputSchema, response: { 201: categorySchema, 409: errorResponseSchema } } }, async (request, reply) => {
         const { name, color } = request.body;
 
-        const [category] = await db.insert(categories).values({ userId: request.user.sub, name, color, isDefault: false }).returning();
+        let category;
+        try {
+            [category] = await db.insert(categories).values({ userId: request.user.sub, name, color, isDefault: false }).returning();
+        } catch (err) {
+            if (isUniqueViolation(err)) {
+                return reply.status(409).send({ message: DUPLICATE_NAME_MESSAGE });
+            }
+            throw err;
+        }
 
         if (!category) {
             throw new Error('Failed to create category');
@@ -37,17 +56,25 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
             schema: {
                 params: z.object({ id: z.uuid() }),
                 body: updateCategoryInputSchema,
-                response: { 200: categorySchema, 404: errorResponseSchema },
+                response: { 200: categorySchema, 404: errorResponseSchema, 409: errorResponseSchema },
             },
         },
         async (request, reply) => {
             const { id } = request.params;
 
-            const [category] = await db
-                .update(categories)
-                .set(request.body)
-                .where(and(eq(categories.id, id), eq(categories.userId, request.user.sub)))
-                .returning();
+            let category;
+            try {
+                [category] = await db
+                    .update(categories)
+                    .set(request.body)
+                    .where(and(eq(categories.id, id), eq(categories.userId, request.user.sub)))
+                    .returning();
+            } catch (err) {
+                if (isUniqueViolation(err)) {
+                    return reply.status(409).send({ message: DUPLICATE_NAME_MESSAGE });
+                }
+                throw err;
+            }
 
             if (!category) {
                 return reply.status(404).send({ message: 'Category not found' });
