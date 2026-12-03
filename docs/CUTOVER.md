@@ -8,7 +8,7 @@ Every account has to register again, including the Play Console demo login (see 
 
 ## Before the day
 
-- [ ] **Render database:** copy its **internal** and **external** URLs (Render → the Postgres instance → the `everly` database → Connect).
+- [ ] **Render database:** copy the instance's **internal** and **external** URLs (Render → the Postgres instance → Connect) and change the database name at the end to `/everly` (it was created with an external client, so Render's dashboard doesn't list it; same main user).
   Under **Access Control**, allow your current IP, so the migration can run from your Mac.
 - [ ] **Render API service env vars**, added with **"Save only"** (no deploy yet):
   `S3_REGION=eu-north-1`, `S3_BUCKET=everlylist-images`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
@@ -18,13 +18,14 @@ Every account has to register again, including the Play Console demo login (see 
 
 1. **Create the schema on Render** (from `apps/api`, on branch `feature/render-db`):
    ```bash
-   DATABASE_URL='<render external url>' npx drizzle-kit migrate
+   DATABASE_URL='<render external url>?sslmode=require' npx drizzle-kit migrate
    ```
+   Render's external connections require SSL: without `?sslmode=require`, drizzle-kit exits silently after "Using 'postgres' driver" and applies nothing.
 2. **Point production at the new database:**
    - Render API service → `DATABASE_URL` = **internal** URL, **"Save only"**.
-   - GitHub → repo Settings → Secrets → Actions → `PRODUCTION_DATABASE_URL` = **external** URL
+   - GitHub → repo Settings → Secrets → Actions → `PRODUCTION_DATABASE_URL` = **external** URL **with `?sslmode=require`**
      (the `migrate-production` job runs on GitHub's machines).
-3. **Deploy:** merge `feature/render-db` into `develop`, then `develop` into `main`.
+3. **Deploy:** merge `feature/render-db` into `main` (this repo has no `develop`).
    CI runs the tests, `migrate-production` (a no-op: the schema is already there), then triggers the Render deploy,
    which starts the new code with the new env vars.
 4. **Smoke test** on web and on the Play build: register, log in, create / edit / search items,
