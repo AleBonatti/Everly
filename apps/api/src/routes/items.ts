@@ -3,7 +3,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
-import { supabase } from '../lib/supabase.js';
+import { uploadImage, deleteImageByUrl } from '../lib/storage.js';
 import { createItemInputSchema, updateItemInputSchema, itemsQuerySchema, paginatedItemsSchema, itemSchema, errorResponseSchema } from '@everly/shared';
 import { db } from '../db/index.js';
 import { items, categories } from '../db/schema.js';
@@ -140,13 +140,10 @@ export const itemsRoutes: FastifyPluginAsyncZod = async (app) => {
             }
 
             if (deleted.imageUrl) {
-                const bucket = supabase.storage.from(process.env.SUPABASE_STORAGE_BUCKET!);
-                const path = deleted.imageUrl.split(`/${process.env.SUPABASE_STORAGE_BUCKET}/`)[1];
-                if (path) {
-                    const { error } = await bucket.remove([path]);
-                    if (error) {
-                        app.log.error(error, 'Failed to delete item image from storage');
-                    }
+                try {
+                    await deleteImageByUrl(deleted.imageUrl);
+                } catch (err) {
+                    app.log.error(err, 'Failed to delete item image from storage');
                 }
             }
 
@@ -196,30 +193,25 @@ export const itemsRoutes: FastifyPluginAsyncZod = async (app) => {
             const uploadId = randomUUID();
             const webpPath = `${request.user.sub}/${id}-${uploadId}.webp`;
 
-            const bucket = supabase.storage.from(process.env.SUPABASE_STORAGE_BUCKET!);
-
-            const { error: webpUploadError } = await bucket.upload(webpPath, resized, { contentType: 'image/webp', upsert: true });
-
-            if (webpUploadError) {
-                app.log.error(webpUploadError);
+            let imageUrl: string;
+            try {
+                imageUrl = await uploadImage(webpPath, resized);
+            } catch (err) {
+                app.log.error(err);
                 return reply.status(500).send({ message: 'Failed to upload image' });
             }
 
-            const { data: publicUrlData } = bucket.getPublicUrl(webpPath);
-
-            const [updated] = await db.update(items).set({ imageUrl: publicUrlData.publicUrl, updatedAt: new Date() }).where(eq(items.id, id)).returning();
+            const [updated] = await db.update(items).set({ imageUrl, updatedAt: new Date() }).where(eq(items.id, id)).returning();
 
             if (!updated) {
                 throw new Error('Failed to update item with image URL');
             }
 
             if (item.imageUrl && item.imageUrl !== updated.imageUrl) {
-                const oldPath = item.imageUrl.split(`/${process.env.SUPABASE_STORAGE_BUCKET}/`)[1];
-                if (oldPath) {
-                    const { error: removeError } = await bucket.remove([oldPath]);
-                    if (removeError) {
-                        app.log.error(removeError, 'Failed to delete previous item image from storage');
-                    }
+                try {
+                    await deleteImageByUrl(item.imageUrl);
+                } catch (err) {
+                    app.log.error(err, 'Failed to delete previous item image from storage');
                 }
             }
 
