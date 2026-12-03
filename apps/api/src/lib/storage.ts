@@ -1,18 +1,18 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand, DeleteObjectsCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 
-// Cloudflare R2, through its S3-compatible API. Images are stored as `<userId>/<itemId>-<uuid>.webp`
-// and served publicly from R2_PUBLIC_URL, so the stored image URL is `${R2_PUBLIC_URL}/${key}`.
+// AWS S3. Images are stored as `<userId>/<itemId>-<uuid>.webp` in a bucket that allows public reads,
+// so the stored image URL is the object's public S3 address.
+const region = process.env.S3_REGION ?? '';
+const bucket = process.env.S3_BUCKET ?? '';
+const publicUrl = `https://${bucket}.s3.${region}.amazonaws.com`;
+
 const s3 = new S3Client({
-    region: 'auto',
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    region,
     credentials: {
-        accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
+        accessKeyId: process.env.S3_ACCESS_KEY_ID ?? '',
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? '',
     },
 });
-
-const bucket = process.env.R2_BUCKET ?? '';
-const publicUrl = (process.env.R2_PUBLIC_URL ?? '').replace(/\/$/, '');
 
 /** Stores a WebP image under `key` and returns its public URL. Throws if the upload fails. */
 export async function uploadImage(key: string, body: Buffer): Promise<string> {
