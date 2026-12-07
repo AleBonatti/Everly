@@ -35,7 +35,8 @@ Everly is a personal list of places and things to do. This npm-workspaces monore
 
 ## Working together
 - Explain every code change (what, where, why) before writing it.
-- The user runs installs, git commits/pushes and merges; give the commands. Read-only inspection is fine.
+- The user runs installs, git commits/pushes and merges; give the commands. Read-only inspection is fine. Git is done in **GitKraken**, so describe steps that map to it.
+- Commit messages: subject line **72 characters max**.
 - When recommending an external service, list every production prerequisite (domain/DNS, cost, limits) up front.
 
 ## Docs
