@@ -103,6 +103,24 @@ describe('items', () => {
         expect(updated.statusCode).toBe(200);
         expect(updated.json()).toMatchObject({ title: 'Updated title', importance: 5 });
 
+        const withLocation = await app.inject({
+            method: 'PATCH',
+            url: `/items/${item.id}`,
+            headers: { cookie: cookieHeader },
+            payload: { description: 'Some text', latitude: 45.46, longitude: 9.19, locationLabel: 'Milan' },
+        });
+        expect(withLocation.json()).toMatchObject({ description: 'Some text', latitude: 45.46, longitude: 9.19, locationLabel: 'Milan' });
+
+        // null clears a field (missing leaves it unchanged).
+        const cleared = await app.inject({
+            method: 'PATCH',
+            url: `/items/${item.id}`,
+            headers: { cookie: cookieHeader },
+            payload: { description: null, latitude: null, longitude: null, locationLabel: null },
+        });
+        expect(cleared.statusCode).toBe(200);
+        expect(cleared.json()).toMatchObject({ title: 'Updated title', description: null, latitude: null, longitude: null, locationLabel: null });
+
         const deleted = await app.inject({
             method: 'DELETE',
             url: `/items/${item.id}`,

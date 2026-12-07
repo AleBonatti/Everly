@@ -67,6 +67,12 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
         setValue('longitude', lng, { shouldDirty: true });
     }
 
+    function handleRemovePin() {
+        // null (not undefined) so the API clears the saved coordinates.
+        setValue('latitude', null, { shouldDirty: true });
+        setValue('longitude', null, { shouldDirty: true });
+    }
+
     function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0];
         e.target.value = '';
@@ -162,7 +168,7 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
 
                         <div className="flex gap-6 flex-wrap">
                             <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
-                                <legend className="text-xs font-semibold text-muted-foreground px-0">Category</legend>
+                                <legend className="mb-1.5 text-xs font-semibold text-muted-foreground px-0">Category</legend>
                                 <Controller
                                     name="categoryId"
                                     control={control}
@@ -192,7 +198,7 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                             </fieldset>
 
                             <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
-                                <legend className="text-xs font-semibold text-muted-foreground px-0">Importance</legend>
+                                <legend className="mb-1.5 text-xs font-semibold text-muted-foreground px-0">Importance</legend>
                                 <Controller
                                     name="importance"
                                     control={control}
@@ -215,7 +221,12 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                             </fieldset>
                         </div>
 
-                        <LocationPicker latitude={latitude} longitude={longitude} onChange={handleLocationChange} />
+                        <LocationPicker latitude={latitude ?? undefined} longitude={longitude ?? undefined} onChange={handleLocationChange} />
+                        {latitude != null && longitude != null ? (
+                            <button type="button" onClick={handleRemovePin} className="-mt-3 self-start text-xs text-muted-foreground hover:text-foreground cursor-pointer">
+                                Remove pin
+                            </button>
+                        ) : null}
 
                         <TextField label="Location name" placeholder="e.g. Kyoto, Japan" maxLength={500} {...register('locationLabel')} error={errors.locationLabel?.message} />
 
