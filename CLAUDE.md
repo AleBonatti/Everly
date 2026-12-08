@@ -28,6 +28,7 @@ Everly is a personal list of places and things to do. This npm-workspaces monore
 - External DB URLs need `?sslmode=require`, both locally and in the GitHub secret. Without it, drizzle-kit fails silently.
 - Pictures: AWS S3 `eu-north-1`, buckets `everlylist-images` (prod) and `everlylist-images-dev` (local), public read. IAM user `everly-api` can only touch those buckets. Env: `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
 - Web on Vercel. `everlylist.com` DNS and email stay on Hostinger: don't propose solutions that need moving DNS.
+- Email (nodemailer, `src/lib/email.ts`): production sends through **Hostinger SMTP** (Render env `SMTP_*`, `EMAIL_FROM`); local dev uses the **Mailtrap sandbox** (never delivers to real inboxes). Emails not arriving → Render logs (`sendMail info` / errors), then the SMTP password.
 
 ## Conventions
 - Input limits: hardcoded inline in the shared schemas and web inputs (`.max(100)`, `maxLength={100}`), matching the DB lengths. No shared constants objects.
