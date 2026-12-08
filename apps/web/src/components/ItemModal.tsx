@@ -12,7 +12,7 @@ interface ItemModalProps {
     item?: Item;
     categories: Category[];
     onClose: () => void;
-    onSubmit: (input: CreateItemInput) => void;
+    onSubmit: (input: CreateItemInput, imageFile?: File) => void;
     onDelete?: () => void;
     isSubmitting: boolean;
     error: string;
@@ -42,6 +42,8 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    // New item only: the picked picture waits here and is uploaded after the item is created.
+    const [pendingFile, setPendingFile] = useState<File | null>(null);
     const [imageError, setImageError] = useState('');
     const uploadImage = useUploadItemImage();
 
@@ -76,7 +78,7 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
     function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0];
         e.target.value = '';
-        if (!file || !item) return;
+        if (!file) return;
 
         if (!ALLOWED_TYPES.includes(file.type)) {
             setImageError('Only JPEG, PNG, and WebP images are allowed');
@@ -89,6 +91,10 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
 
         setImageError('');
         setPreviewUrl(URL.createObjectURL(file));
+        if (!item) {
+            setPendingFile(file);
+            return;
+        }
         uploadImage.mutate(
             { id: item.id, file },
             {
@@ -111,27 +117,21 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit((values) => onSubmit(values, pendingFile ?? undefined))}>
                     <div className="p-6 flex flex-col gap-4.5">
-                        {item ? (
-                            <button
-                                type="button"
-                                onClick={() => fileInputRef.current?.click()}
-                                className="relative aspect-16/7 rounded-lg overflow-hidden border border-dashed border-muted-foreground/40 cursor-pointer"
-                                style={{ backgroundColor: `${selectedCategory?.color ?? '#6b7280'}22` }}
-                            >
-                                {previewUrl || item.imageUrl ? (
-                                    <img src={previewUrl ?? item.imageUrl ?? ''} alt="" className="w-full h-full object-cover" />
-                                ) : (
-                                    <span className="absolute inset-0 flex items-center justify-center font-mono text-[11px] tracking-wide text-muted-foreground uppercase">Click to add photo</span>
-                                )}
-                                {uploadImage.isPending && <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs text-white">Uploading...</span>}
-                            </button>
-                        ) : (
-                            <div className="aspect-16/7 rounded-lg flex items-center justify-center border border-dashed border-muted-foreground/40 bg-surface-inset">
-                                <span className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase text-center px-4">Save the item first to add a photo</span>
-                            </div>
-                        )}
+                        <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="relative aspect-16/7 rounded-lg overflow-hidden border border-dashed border-muted-foreground/40 cursor-pointer"
+                            style={{ backgroundColor: `${selectedCategory?.color ?? '#6b7280'}22` }}
+                        >
+                            {previewUrl || item?.imageUrl ? (
+                                <img src={previewUrl ?? item?.imageUrl ?? ''} alt="" className="w-full h-full object-cover" />
+                            ) : (
+                                <span className="absolute inset-0 flex items-center justify-center font-mono text-[11px] tracking-wide text-muted-foreground uppercase">Click to add photo</span>
+                            )}
+                            {uploadImage.isPending && <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs text-white">Uploading...</span>}
+                        </button>
                         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleFileChange} />
                         {imageError && <div className="text-xs text-destructive bg-destructive-bg border border-destructive-border px-3 py-2 rounded-lg">{imageError}</div>}
 

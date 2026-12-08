@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useCategories } from '../hooks/useCategories';
-import { useCreateItem, useDeleteItem, useItems, useUpdateItem, useToggleItemArchived } from '../hooks/useItems';
+import { useCreateItem, useDeleteItem, useItems, useUpdateItem, useToggleItemArchived, useUploadItemImage } from '../hooks/useItems';
 import { useClickOutside } from '../hooks/useClickOutside';
 import { Button } from '../components/Button';
 import { ItemCard } from '../components/ItemCard';
@@ -46,6 +46,7 @@ export function ItemsPage() {
     const isSearching = search !== debouncedSearch || isFetching;
 
     const updateItem = useUpdateItem();
+    const uploadImage = useUploadItemImage();
     const toggleArchived = useToggleItemArchived();
 
     const categoryById = useMemo(() => new Map(categories?.map((category) => [category.id, category])), [categories]);
@@ -75,13 +76,29 @@ export function ItemsPage() {
         setEditingItem(undefined);
     }
 
-    function handleSubmit(input: CreateItemInput) {
+    function handleSubmit(input: CreateItemInput, imageFile?: File) {
         setFormError('');
-        const mutation = editingItem ? updateItem.mutateAsync({ id: editingItem.id, input }) : createItem.mutateAsync(input);
+        const showError = (error: unknown) => setFormError(error instanceof ApiError ? error.message : 'Something went wrong');
 
-        mutation.then(closeModal).catch((error) => {
-            setFormError(error instanceof ApiError ? error.message : 'Something went wrong');
-        });
+        if (editingItem) {
+            updateItem.mutateAsync({ id: editingItem.id, input }).then(closeModal).catch(showError);
+            return;
+        }
+
+        createItem
+            .mutateAsync(input)
+            .then(async (created) => {
+                if (!imageFile) return closeModal();
+                try {
+                    await uploadImage.mutateAsync({ id: created.id, file: imageFile });
+                    closeModal();
+                } catch (error) {
+                    // The item is saved: switch the modal to it so the user can retry the picture.
+                    setEditingItem(created);
+                    setFormError(`Item saved, but the photo couldn't be uploaded: ${error instanceof ApiError ? error.message : 'something went wrong'}. Click the picture to try again.`);
+                }
+            })
+            .catch(showError);
     }
 
     function handleConfirmDelete() {
@@ -284,12 +301,13 @@ export function ItemsPage() {
 
             {modalOpen && (
                 <ItemModal
+                    key={editingItem?.id ?? 'new'}
                     item={editingItem}
                     categories={categories ?? []}
                     onClose={closeModal}
                     onSubmit={handleSubmit}
                     onDelete={editingItem ? () => setConfirmingDelete(editingItem) : undefined}
-                    isSubmitting={createItem.isPending || updateItem.isPending}
+                    isSubmitting={createItem.isPending || updateItem.isPending || uploadImage.isPending}
                     error={formError}
                 />
             )}
