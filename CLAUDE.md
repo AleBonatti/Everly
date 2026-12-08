@@ -23,6 +23,7 @@ Everly is a personal list of places and things to do. This npm-workspaces monore
 
 ## CI, deploy and infrastructure
 - GitHub Actions (`.github/workflows/ci.yml`): tests on every PR and push. On push to `main`: tests → `migrate-production` (`drizzle-kit migrate` with secret `PRODUCTION_DATABASE_URL`) → Render deploy hook.
+- Branches (since 2026-12-08): work on `develop` (or a branch off it); merging into `main` deploys. Push `develop` freely: it only runs the tests.
 - No `develop` branch here: feature branches merge into `main`, and every merge to `main` deploys.
 - API on Render (paid). DB: database `everly` on a Render Postgres instance shared with another project (main user). Render's `DATABASE_URL` uses the internal URL.
 - External DB URLs need `?sslmode=require`, both locally and in the GitHub secret. Without it, drizzle-kit fails silently.
