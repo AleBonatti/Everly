@@ -31,11 +31,11 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
     });
 
     app.post('/', { schema: { body: createCategoryInputSchema, response: { 201: categorySchema, 409: errorResponseSchema } } }, async (request, reply) => {
-        const { name, color } = request.body;
+        const { name, color, icon } = request.body;
 
         let category;
         try {
-            [category] = await db.insert(categories).values({ userId: request.user.sub, name, color, isDefault: false }).returning();
+            [category] = await db.insert(categories).values({ userId: request.user.sub, name, color, icon, isDefault: false }).returning();
         } catch (err) {
             if (isUniqueViolation(err)) {
                 return reply.status(409).send({ message: DUPLICATE_NAME_MESSAGE });

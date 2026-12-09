@@ -22,7 +22,7 @@ describe('categories', () => {
         });
 
         expect(response.statusCode).toBe(201);
-        expect(response.json()).toMatchObject({ name: 'Restaurants', color: '#ef4444', isDefault: false });
+        expect(response.json()).toMatchObject({ name: 'Restaurants', color: '#ef4444', icon: null, isDefault: false });
 
         await app.close();
     });
@@ -86,6 +86,45 @@ describe('categories', () => {
 
         expect(response.statusCode).toBe(200);
         expect(response.json().name).toBe('Renamed');
+
+        await app.close();
+    });
+
+    it('sets, changes and clears a category icon', async () => {
+        const app = createTestApp();
+        await app.ready();
+        const { cookieHeader } = await registerAndLogin(app);
+
+        const created = await app.inject({
+            method: 'POST',
+            url: '/categories',
+            headers: { cookie: cookieHeader },
+            payload: { name: 'Gigs', color: '#a855f7', icon: 'music' },
+        });
+        expect(created.statusCode).toBe(201);
+        expect(created.json().icon).toBe('music');
+        const id = created.json().id;
+
+        const changed = await app.inject({ method: 'PATCH', url: `/categories/${id}`, headers: { cookie: cookieHeader }, payload: { icon: 'star' } });
+        expect(changed.json().icon).toBe('star');
+
+        const cleared = await app.inject({ method: 'PATCH', url: `/categories/${id}`, headers: { cookie: cookieHeader }, payload: { icon: null } });
+        expect(cleared.json().icon).toBeNull();
+
+        const invalid = await app.inject({ method: 'PATCH', url: `/categories/${id}`, headers: { cookie: cookieHeader }, payload: { icon: 'rocket' } });
+        expect(invalid.statusCode).toBe(400);
+
+        await app.close();
+    });
+
+    it('gives the starter categories an icon', async () => {
+        const app = createTestApp();
+        await app.ready();
+        const { cookieHeader } = await registerAndLogin(app);
+
+        const response = await app.inject({ method: 'GET', url: '/categories', headers: { cookie: cookieHeader } });
+        const icons = response.json().map((category: { icon: string | null }) => category.icon);
+        expect(icons).toEqual(expect.arrayContaining(['food', 'travel', 'landscape']));
 
         await app.close();
     });

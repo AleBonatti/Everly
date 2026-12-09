@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { pgTable, uuid, text, varchar, boolean, timestamp, doublePrecision, integer, index, uniqueIndex, check } from 'drizzle-orm/pg-core';
+import type { CategoryIcon } from '@everly/shared';
 
 export const users = pgTable(
     'users',
@@ -26,6 +27,8 @@ export const categories = pgTable(
             .references(() => users.id, { onDelete: 'cascade' }),
         name: varchar('name', { length: 50 }).notNull(),
         color: varchar('color', { length: 7 }).notNull().default('#3b82f6'),
+        // One of CATEGORY_ICONS (packages/shared); null = the default icon.
+        icon: varchar('icon', { length: 30 }).$type<CategoryIcon>(),
         // True for the starter categories created at signup (several per user), not a single "default".
         isDefault: boolean('is_default').notNull().default(false),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

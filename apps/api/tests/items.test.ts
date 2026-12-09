@@ -131,6 +131,25 @@ describe('items', () => {
         await app.close();
     });
 
+    it('shows archived items together with active ones only when asked', async () => {
+        const app = createTestApp();
+        await app.ready();
+        const { cookieHeader } = await registerAndLogin(app);
+        const category = await createCategory(app, cookieHeader);
+
+        await app.inject({ method: 'POST', url: '/items', headers: { cookie: cookieHeader }, payload: { categoryId: category.id, title: 'Active' } });
+        const done = await app.inject({ method: 'POST', url: '/items', headers: { cookie: cookieHeader }, payload: { categoryId: category.id, title: 'Done' } });
+        await app.inject({ method: 'PATCH', url: `/items/${done.json().id}`, headers: { cookie: cookieHeader }, payload: { isArchived: true } });
+
+        const activeOnly = await app.inject({ method: 'GET', url: '/items?archived=false', headers: { cookie: cookieHeader } });
+        expect(activeOnly.json().items.map((item: { title: string }) => item.title)).toEqual(['Active']);
+
+        const withArchived = await app.inject({ method: 'GET', url: '/items?archived=true', headers: { cookie: cookieHeader } });
+        expect(withArchived.json().total).toBe(2);
+
+        await app.close();
+    });
+
     it('filters and paginates the items list', async () => {
         const app = createTestApp();
         await app.ready();

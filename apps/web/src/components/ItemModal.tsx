@@ -6,6 +6,7 @@ import { ApiError } from '../lib/api-client';
 import { useUploadItemImage } from '../hooks/useItems';
 import { LocationPicker } from './LocationPicker';
 import { TextField } from './TextField';
+import { CategoryIconGlyph } from './CategoryIconGlyph';
 import { Button } from './Button';
 
 interface ItemModalProps {
@@ -181,13 +182,14 @@ export function ItemModal({ item, categories, onClose, onSubmit, onDelete, isSub
                                                         key={category.id}
                                                         type="button"
                                                         onClick={() => field.onChange(category.id)}
-                                                        className="text-xs px-3 py-1.5 rounded-md cursor-pointer border"
+                                                        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md cursor-pointer border"
                                                         style={{
                                                             backgroundColor: active ? `${category.color}33` : 'var(--color-surface-inset)',
                                                             color: active ? category.color : 'var(--color-muted-foreground)',
                                                             borderColor: active ? category.color : 'var(--color-border)',
                                                         }}
                                                     >
+                                                        <CategoryIconGlyph icon={category.icon} size={13} />
                                                         {category.name}
                                                     </button>
                                                 );

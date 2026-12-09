@@ -1,4 +1,5 @@
 import type { Item, Category } from '@everly/shared';
+import { CategoryIconGlyph } from './CategoryIconGlyph';
 
 interface ItemCardProps {
     item: Item;
@@ -24,7 +25,7 @@ export function ItemCard({ item, category, onEdit, onArchiveToggle }: ItemCardPr
                           }
                 }
             >
-                {item.imageUrl && <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />}
+                {item.imageUrl ? <img src={item.imageUrl} alt="" className="w-full h-full object-cover" /> : <CategoryIconGlyph icon={category?.icon} size={44} color={`${color}99`} />}
                 <span className="absolute top-2.5 left-2.5 text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-md" style={{ backgroundColor: `${color}48`, color }}>
                     {category?.name ?? 'Uncategorized'}
                 </span>
