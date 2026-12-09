@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { ApiError } from '../lib/api-client';
 import type { Category, CreateCategoryInput } from '@everly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { CategoryIconGlyph } from '../components/CategoryIconGlyph';
 
 export function CategoriesPage() {
     const { data: categories, isLoading } = useCategories();
@@ -75,7 +76,7 @@ export function CategoriesPage() {
             <div className="flex flex-col gap-2.5 max-w-xl">
                 {categories?.map((category) => (
                     <div key={category.id} className="flex items-center gap-3.5 px-4 py-3.5 bg-surface border border-border rounded-lg">
-                        <span className="w-4 h-4 rounded-md shrink-0" style={{ backgroundColor: category.color }} />
+                        <CategoryIconGlyph icon={category.icon} size={18} color={category.color} className="shrink-0" />
                         <span className="flex-1 text-sm font-semibold text-foreground">{category.name}</span>
                         <button onClick={() => openEdit(category)} className="text-xs text-foreground/80 cursor-pointer px-3 py-1.5 rounded-md border border-border hover:bg-surface-inset">
                             Edit

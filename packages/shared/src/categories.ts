@@ -16,9 +16,16 @@ const colorValues = CATEGORY_COLORS.map((c) => c.value) as [string, ...string[]]
 export const categoryColorSchema = z.enum(colorValues);
 export type CategoryColor = z.infer<typeof categoryColorSchema>;
 
+// Icon keys, drawn by each app (Ionicons on mobile, react-icons/io5 on web). null/missing = the default icon.
+export const CATEGORY_ICONS = ['sport', 'food', 'landscape', 'camera', 'car', 'sun', 'star', 'instagram', 'world', 'calendar', 'music', 'film', 'travel', 'book'] as const;
+
+export const categoryIconSchema = z.enum(CATEGORY_ICONS);
+export type CategoryIcon = z.infer<typeof categoryIconSchema>;
+
 export const createCategoryInputSchema = z.object({
     name: z.string().min(1, 'Name is required').max(50),
     color: categoryColorSchema,
+    icon: categoryIconSchema.nullish(),
 });
 export type CreateCategoryInput = z.infer<typeof createCategoryInputSchema>;
 
@@ -29,6 +36,7 @@ export const categorySchema = z.object({
     id: z.uuid(),
     name: z.string(),
     color: categoryColorSchema,
+    icon: categoryIconSchema.nullable(),
     isDefault: z.boolean(),
 });
 export type Category = z.infer<typeof categorySchema>;

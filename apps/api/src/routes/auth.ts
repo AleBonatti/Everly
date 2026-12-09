@@ -22,10 +22,10 @@ import { users, categories, passwordResetTokens, emailVerificationTokens } from 
 import { sendEmail } from '../lib/email.js';
 
 const DEFAULT_CATEGORIES = [
-    { name: 'Food', color: '#f97316' },
-    { name: 'Travel', color: '#3b82f6' },
-    { name: 'Free time', color: '#22c55e' },
-];
+    { name: 'Food', color: '#f97316', icon: 'food' },
+    { name: 'Travel', color: '#3b82f6', icon: 'travel' },
+    { name: 'Free time', color: '#22c55e', icon: 'landscape' },
+] as const;
 
 function isProduction() {
     return process.env.NODE_ENV === 'production';

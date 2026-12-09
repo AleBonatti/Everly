@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CATEGORY_COLORS, createCategoryInputSchema, type CreateCategoryInput, type Category } from '@everly/shared';
+import { CATEGORY_COLORS, CATEGORY_ICONS, createCategoryInputSchema, type CreateCategoryInput, type Category } from '@everly/shared';
+import { CategoryIconGlyph } from './CategoryIconGlyph';
 import { TextField } from './TextField';
 import { Button } from './Button';
 
@@ -25,6 +26,7 @@ export function CategoryModal({ category, onClose, onSubmit, isSubmitting, error
         defaultValues: {
             name: category?.name ?? '',
             color: category?.color ?? CATEGORY_COLORS[0].value,
+            icon: category?.icon ?? null,
         },
     });
 
@@ -82,7 +84,44 @@ export function CategoryModal({ category, onClose, onSubmit, isSubmitting, error
                             />
                         </fieldset>
 
-                        <div className="text-[11px] uppercase tracking-wide font-semibold px-2.5 py-1.5 rounded-md self-start" style={{ backgroundColor: `${selectedColor}33`, color: selectedColor }}>
+                        <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
+                            <legend className="mb-1.5 text-xs font-semibold text-muted-foreground px-0">Icon</legend>
+                            <Controller
+                                name="icon"
+                                control={control}
+                                render={({ field }) => (
+                                    <div className="flex gap-2 flex-wrap">
+                                        {/* null first: the default icon. */}
+                                        {[null, ...CATEGORY_ICONS].map((icon) => {
+                                            const active = (field.value ?? null) === icon;
+                                            return (
+                                                <button
+                                                    key={icon ?? 'default'}
+                                                    type="button"
+                                                    onClick={() => field.onChange(icon)}
+                                                    title={icon ?? 'Default'}
+                                                    aria-label={icon ?? 'Default icon'}
+                                                    className="w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center"
+                                                    style={{
+                                                        backgroundColor: active ? `${selectedColor}33` : 'var(--color-surface-inset)',
+                                                        border: active ? `2px solid ${selectedColor}` : '2px solid transparent',
+                                                        color: active ? selectedColor : 'var(--color-muted-foreground)',
+                                                    }}
+                                                >
+                                                    <CategoryIconGlyph icon={icon} size={18} />
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            />
+                        </fieldset>
+
+                        <div
+                            className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide font-semibold px-2.5 py-1.5 rounded-md self-start"
+                            style={{ backgroundColor: `${selectedColor}33`, color: selectedColor }}
+                        >
+                            <CategoryIconGlyph icon={watch('icon')} size={13} />
                             {watch('name') || 'Preview'}
                         </div>
 

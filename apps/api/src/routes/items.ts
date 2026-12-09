@@ -24,7 +24,8 @@ export const itemsRoutes: FastifyPluginAsyncZod = async (app) => {
 
         const whereConditions = and(
             eq(items.userId, request.user.sub),
-            eq(items.isArchived, archived),
+            // archived=false: active items only. archived=true ("Show archived"): active and archived together.
+            archived ? undefined : eq(items.isArchived, false),
             category ? inArray(items.categoryId, category) : undefined,
             q ? or(ilike(items.title, `%${q}%`), ilike(items.description, `%${q}%`)) : undefined,
         );
